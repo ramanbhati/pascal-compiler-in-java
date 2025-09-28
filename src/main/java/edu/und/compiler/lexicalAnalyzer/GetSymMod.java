@@ -1,7 +1,9 @@
 package edu.und.compiler.lexicalAnalyzer;
 
-import java.util.HashMap;
-import java.util.Map;
+import org.apache.commons.math3.util.Pair;
+
+
+import java.util.*;
 
 public class GetSymMod {
     String identifierRegEx = "^[a-zA-Z]+[0-9a-zA-Z]*";
@@ -62,12 +64,18 @@ public class GetSymMod {
     }};
 
 
-    public Map<String, String> parseLine(String inputLine) {
-        Map<String, String> outputLineMap = new HashMap<>();
+    public List<Pair<String, String>> parseLine(String inputLine) {
+        List<Pair<String, String>> outputLineTokens = new ArrayList<>();
         String potentialToken = "";
         for (int i = 0; i < inputLine.length(); i++) {
             String currentChar = String.valueOf(inputLine.charAt(i));
-            if (currentChar.equals(" ")) {
+            if (currentChar.equals("/") && String.valueOf(inputLine.charAt(i + 1)).equals("/")) {
+                break;
+            } else if (currentChar.equals(" ")) {
+                String keywordKey = keywordMap.get(potentialToken);
+                if (keywordKey != null) {
+                    outputLineTokens.add(new Pair<>(keywordKey, potentialToken));
+                }
                 potentialToken = "";
             } else if (conditionalOperatorMap.get(currentChar) != null) {
                 potentialToken = currentChar;
@@ -76,34 +84,42 @@ public class GetSymMod {
                 potentialToken = potentialToken.concat(String.valueOf(inputLine.charAt(nextCharIndex)));
                 String operatorKey = conditionalOperatorMap.get(potentialToken);
                 if (operatorKey != null) {
-                    outputLineMap.put(operatorKey, potentialToken);
+                    outputLineTokens.add(new Pair<>(potentialToken, potentialToken));
                     i += 1;
                 } else {
-                    outputLineMap.put(conditionalOperatorMap.get(currentChar), currentChar);
+                    outputLineTokens.add(new Pair<>(conditionalOperatorMap.get(currentChar), currentChar));
                 }
             } else if (currentChar.equals("'")) {
                 int nextIndexOfQuote = inputLine.indexOf('\'', i + 1);
                 potentialToken = inputLine.substring(i, nextIndexOfQuote + 1);
                 i = nextIndexOfQuote;
-                outputLineMap.put("quotestring", potentialToken);
+                outputLineTokens.add(new Pair<>("quotestring", potentialToken));
                 potentialToken = "";
             } else {
                 String separatingToken = separatingOperatorMap.get(currentChar);
                 if (separatingToken == null) {
                     potentialToken = potentialToken.concat(currentChar);
+                } else {
                     String keywordKey = keywordMap.get(potentialToken);
                     if (keywordKey != null) {
-                        outputLineMap.put(keywordKey, potentialToken);
+                        outputLineTokens.add(new Pair<>(keywordKey, potentialToken));
+                        outputLineTokens.add(new Pair<>(separatingToken, currentChar));
+                        continue;
                     }
-                } else {
                     if (potentialToken.matches(identifierRegEx)) {
-                        outputLineMap.put("identifier", potentialToken);
+                        outputLineTokens.add(new Pair<>("identifier", potentialToken));
                         potentialToken = "";
                     }
-                    outputLineMap.put(separatingToken, currentChar);
+                    outputLineTokens.add(new Pair<>(separatingToken, currentChar));
+                }
+                if (inputLine.length() - 1 == i) {
+                    String keywordKey = keywordMap.get(potentialToken);
+                    if (keywordKey != null) {
+                        outputLineTokens.add(new Pair<>(keywordKey, potentialToken));
+                    }
                 }
             }
         }
-        return outputLineMap;
+        return outputLineTokens;
     }
 }
