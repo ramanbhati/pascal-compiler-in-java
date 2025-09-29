@@ -6,11 +6,7 @@ import org.apache.commons.math3.util.Pair;
 import java.util.*;
 
 public class GetSymMod {
-    String identifierRegEx = "^[a-zA-Z]+[0-9a-zA-Z]*";
-    String quotedStringRegex = "'[a-zA-Z0-9 ]*'";
-    String numberRegex = "[0-9]+";
-    String commentRegex = "{[\\w\\s\\D]*}";
-    String litcharRegex = "^[a-z]$";
+    String identifierRegEx = "^[a-z|A-Z]+[0-9a-zA-Z]*";
 
 
     Map<String, String> keywordMap = new HashMap<>(){{
@@ -71,12 +67,6 @@ public class GetSymMod {
             String currentChar = String.valueOf(inputLine.charAt(i));
             if (currentChar.equals("/") && String.valueOf(inputLine.charAt(i + 1)).equals("/")) {
                 break;
-            } else if (currentChar.equals(" ")) {
-                String keywordKey = keywordMap.get(potentialToken);
-                if (keywordKey != null) {
-                    outputLineTokens.add(new Pair<>(keywordKey, potentialToken));
-                }
-                potentialToken = "";
             } else if (conditionalOperatorMap.get(currentChar) != null) {
                 potentialToken = currentChar;
                 int nextCharIndex = i + 1;
@@ -84,7 +74,7 @@ public class GetSymMod {
                 potentialToken = potentialToken.concat(String.valueOf(inputLine.charAt(nextCharIndex)));
                 String operatorKey = conditionalOperatorMap.get(potentialToken);
                 if (operatorKey != null) {
-                    outputLineTokens.add(new Pair<>(potentialToken, potentialToken));
+                    outputLineTokens.add(new Pair<>(operatorKey, potentialToken));
                     i += 1;
                 } else {
                     outputLineTokens.add(new Pair<>(conditionalOperatorMap.get(currentChar), currentChar));
@@ -96,22 +86,44 @@ public class GetSymMod {
                 outputLineTokens.add(new Pair<>("quotestring", potentialToken));
                 potentialToken = "";
             } else {
+                if (currentChar.equals(" ")) {
+                    String keywordKey = keywordMap.get(potentialToken);
+                    if (keywordKey != null) {
+                        outputLineTokens.add(new Pair<>(keywordKey, potentialToken));
+                    } else {
+                        if (potentialToken.trim().matches(identifierRegEx)) {
+                            outputLineTokens.add(new Pair<>("identifier", potentialToken));
+                        }
+                    }
+                    potentialToken = "";
+                }
+
                 String separatingToken = separatingOperatorMap.get(currentChar);
                 if (separatingToken == null) {
                     potentialToken = potentialToken.concat(currentChar);
                 } else {
+                    if (i + 1 < inputLine.length()) {
+                        String operatorKey = separatingOperatorMap.get(currentChar + inputLine.charAt(i + 1));
+                        if (operatorKey != null) {
+                            outputLineTokens.add(new Pair<>(operatorKey, currentChar + inputLine.charAt(i + 1)));
+                            i += 1;
+                            continue;
+                        }
+                    }
+
                     String keywordKey = keywordMap.get(potentialToken);
                     if (keywordKey != null) {
                         outputLineTokens.add(new Pair<>(keywordKey, potentialToken));
                         outputLineTokens.add(new Pair<>(separatingToken, currentChar));
                         continue;
                     }
-                    if (potentialToken.matches(identifierRegEx)) {
+                    if (potentialToken.trim().matches(identifierRegEx)) {
                         outputLineTokens.add(new Pair<>("identifier", potentialToken));
                         potentialToken = "";
                     }
                     outputLineTokens.add(new Pair<>(separatingToken, currentChar));
                 }
+
                 if (inputLine.length() - 1 == i) {
                     String keywordKey = keywordMap.get(potentialToken);
                     if (keywordKey != null) {
