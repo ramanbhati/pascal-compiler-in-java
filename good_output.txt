@@ -1,0 +1,60 @@
+✅programsym                                          program
+✅identifier                                    AddTwoNumbers
+✅semicolon                                                 ;
+✅varsym                                                  var
+✅identifier                                             num1
+✅comma                                                     ,
+✅identifier                                             num2
+✅colon                                                     :
+✅integersym                                          integer
+✅semicolon                                                 ;
+✅identifier                                              sum
+✅colon                                                     :
+✅integersym                                          integer
+✅semicolon                                                 ;
+✅beginsym                                              begin
+✅writelnsym                                          writeln
+✅lparen                                                    (
+✅quotestring                       'Enter the first number:'
+✅rparen                                                    )
+✅semicolon                                                 ;
+✅readlnsym                                            readln
+✅lparen                                                    (
+✅identifier                                             num1
+✅rparen                                                    )
+✅semicolon                                                 ;
+✅writelnsym                                          writeln
+✅lparen                                                    (
+✅quotestring                      'Enter the second number:'
+✅rparen                                                    )
+✅semicolon                                                 ;
+✅readlnsym                                            readln
+✅lparen                                                    (
+✅identifier                                             num2
+✅rparen                                                    )
+✅semicolon                                                 ;
+✅identifier                                              sum
+✅assign                                                   :=
+✅identifier                                             num1
+✅plus                                                      +
+✅identifier                                             num2
+✅semicolon                                                 ;
+✅writelnsym                                          writeln
+✅lparen                                                    (
+✅quotestring                                   'The sum of '
+✅comma                                                     ,
+✅identifier                                             num1
+✅comma                                                     ,
+✅quotestring                                         ' and '
+✅comma                                                     ,
+✅identifier                                             num2
+✅comma                                                     ,
+✅quotestring                                         ' is: '
+✅comma                                                     ,
+✅identifier                                              sum
+✅rparen                                                    )
+✅semicolon                                                 ;
+✅readlnsym                                            readln
+✅semicolon                                                 ;
+✅endsym                                                  end
+✅period                                                    .
