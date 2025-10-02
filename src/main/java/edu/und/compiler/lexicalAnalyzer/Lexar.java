@@ -7,7 +7,6 @@ import java.util.*;
 public class Lexar {
     String identifierRegEx = "^[a-z|A-Z]+[0-9a-zA-Z]*";
     String numberRegex = "^[0-9]*$";
-    String commentRegex = "\\{.*?\\}";
 
     private List<Pair<String, String>> OUTPUT_LINE_TOKENS = new ArrayList<>();
 
@@ -66,6 +65,7 @@ public class Lexar {
     public List<Pair<String, String>> parseLine(String inputLine) {
         String potentialToken = "";
         OUTPUT_LINE_TOKENS = new ArrayList<>();
+        int lineNumber = 1;
         for (int i = 0; i < inputLine.length(); i++) {
             String currentChar = String.valueOf(inputLine.charAt(i));
 
@@ -74,24 +74,21 @@ public class Lexar {
             potentialToken = potentialToken.trim();
 
             if ((currentChar.equals("{")) || (currentChar.equals("/") && String.valueOf(inputLine.charAt(i + 1)).equals("/"))) {
-                checkPotentialTokenForMatch(potentialToken);
+                checkPotentialTokenForMatch(potentialToken, lineNumber);
                 potentialToken = "";
                 break;
-            } else if (conditionalCurrentChar != null ||
-                    separatingCurrentChar != null ||
-                    currentChar.equals(" ") ||
-                    currentChar.equals("'")) {
-                checkPotentialTokenForMatch(potentialToken);
+            } else if (conditionalCurrentChar != null || separatingCurrentChar != null || currentChar.equals(" ") || currentChar.equals("'")) {
+                checkPotentialTokenForMatch(potentialToken, lineNumber);
                 potentialToken = "";
                 if (conditionalCurrentChar != null) {
                     int nextCharIndex = i + 1;
                     String combinedConditionalChars = currentChar.concat(String.valueOf(inputLine.charAt(nextCharIndex)));
                     String operatorKey = conditionalOperatorMap.get(combinedConditionalChars);
                     if (operatorKey != null) {
-                        OUTPUT_LINE_TOKENS.add(new Pair<>(operatorKey, combinedConditionalChars));
+                        OUTPUT_LINE_TOKENS.add(new Pair<>("✅" + operatorKey, combinedConditionalChars));
                         i += 1;
                     } else {
-                        OUTPUT_LINE_TOKENS.add(new Pair<>(conditionalOperatorMap.get(currentChar), currentChar));
+                        OUTPUT_LINE_TOKENS.add(new Pair<>("✅" + conditionalOperatorMap.get(currentChar), currentChar));
                     }
                     potentialToken = "";
                 }
@@ -101,44 +98,44 @@ public class Lexar {
                         operatorKey = separatingOperatorMap.get(currentChar + inputLine.charAt(i + 1));
                     }
                     if (operatorKey != null && !operatorKey.isEmpty()) {
-                        OUTPUT_LINE_TOKENS.add(new Pair<>(operatorKey, currentChar + inputLine.charAt(i + 1)));
+                        OUTPUT_LINE_TOKENS.add(new Pair<>("✅" + operatorKey, currentChar + inputLine.charAt(i + 1)));
                         i += 1;
                     } else {
-                        OUTPUT_LINE_TOKENS.add(new Pair<>(separatingCurrentChar, currentChar));
+                        OUTPUT_LINE_TOKENS.add(new Pair<>("✅" + separatingCurrentChar, currentChar));
                     }
                     potentialToken = "";
                 }
-//                if (currentChar.equals(" ")) {
-//
-//                }
                 if (currentChar.equals("'")) {
                     int nextIndexOfQuote = inputLine.indexOf('\'', i + 1);
-                    OUTPUT_LINE_TOKENS.add(new Pair<>("quotestring", inputLine.substring(i, nextIndexOfQuote + 1)));
+                    OUTPUT_LINE_TOKENS.add(new Pair<>("✅quotestring", inputLine.substring(i, nextIndexOfQuote + 1)));
                     i = nextIndexOfQuote;
                     potentialToken = "";
                 }
             } else {
                 potentialToken = potentialToken.concat(currentChar);
                 if (i == inputLine.length() - 1) {
-                    checkPotentialTokenForMatch(potentialToken);
+                    checkPotentialTokenForMatch(potentialToken, lineNumber);
                 }
             }
+            lineNumber += 1;
         }
         return OUTPUT_LINE_TOKENS;
     }
 
-    private void checkPotentialTokenForMatch(String potentialToken) {
+    private void checkPotentialTokenForMatch(String potentialToken, int lineNumber) {
         if (potentialToken.isEmpty()) {
             return;
         }
         potentialToken = potentialToken.trim();
         String reservedKeywordKey = reservedKeywordMap.get(potentialToken);
         if (reservedKeywordKey != null) {
-            OUTPUT_LINE_TOKENS.add(new Pair<>(reservedKeywordKey, potentialToken));
+            OUTPUT_LINE_TOKENS.add(new Pair<>("✅" + reservedKeywordKey, potentialToken));
         } else if (potentialToken.matches(identifierRegEx)) {
-            OUTPUT_LINE_TOKENS.add(new Pair<>("identifier", potentialToken));
+            OUTPUT_LINE_TOKENS.add(new Pair<>("✅identifier", potentialToken));
         } else if (potentialToken.matches(numberRegex)) {
-            OUTPUT_LINE_TOKENS.add(new Pair<>("number", potentialToken));
+            OUTPUT_LINE_TOKENS.add(new Pair<>("✅number", potentialToken));
+        } else {
+            OUTPUT_LINE_TOKENS.add(new Pair<>("⛔️error in line number " + lineNumber + ", invalid identifier: ", potentialToken));
         }
     }
 }
