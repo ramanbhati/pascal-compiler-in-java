@@ -1,5 +1,5 @@
 ✅programsym                                          program
-⛔️error in line number 17, invalid identifier:      1example
+⛔️error in line 1 col 9, invalid identifier:        1example
 ✅lparen                                                    (
 ✅identifier                                            input
 ✅comma                                                     ,
@@ -14,7 +14,7 @@
 ✅integersym                                          integer
 ✅semicolon                                                 ;
 ✅functionsym                                        function
-⛔️error in line number 15, invalid identifier:         34gcd
+⛔️error in line 3 col 10, invalid identifier:          34gcd
 ✅lparen                                                    (
 ✅identifier                                                a
 ✅comma                                                     ,
@@ -35,7 +35,7 @@
 ✅assign                                                   :=
 ✅identifier                                                a
 ✅elsesym                                                else
-⛔️error in line number 11, invalid identifier:         99gcd
+⛔️error in line 7 col 6, invalid identifier:           99gcd
 ✅assign                                                   :=
 ✅lparen                                                    (
 ✅identifier                                                b

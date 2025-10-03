@@ -1,6 +1,6 @@
 package edu.und.compiler;
 
-import edu.und.compiler.lexicalAnalyzer.Lexar;
+import edu.und.compiler.lexicalAnalyzer.Lexer;
 import org.apache.commons.math3.util.Pair;
 
 import java.io.BufferedReader;
@@ -27,15 +27,16 @@ public class IOMain {
     public static String parseInputFile(String filePath) throws IOException {
         String line;
         String FILE_PATH = "bad_output.txt";
-        Lexar lexar = new Lexar();
+        Lexer lexer = new Lexer();
         new FileOutputStream(FILE_PATH).close();
         BufferedReader reader =
                 new BufferedReader(new FileReader(filePath));
+        int lineNo = 1;
         while ((line = reader.readLine()) != null) {
             try {
                 FileOutputStream fos = new FileOutputStream(FILE_PATH, true);
                 try {
-                    List<Pair<String, String>> outputListTokens = lexar.parseLine(line);
+                    List<Pair<String, String>> outputListTokens = lexer.parseLine(line, lineNo);
                     int totalWidth = 60;
                     outputListTokens.forEach(token -> {
                         int padding = totalWidth - token.getFirst().length() - token.getSecond().length();
@@ -54,6 +55,7 @@ public class IOMain {
             } catch (IOException e) {
                 System.err.println("Error appending to file: " + e.getMessage());
             }
+            lineNo += 1;
         }
         return "";
     }
