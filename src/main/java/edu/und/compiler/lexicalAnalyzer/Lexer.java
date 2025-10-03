@@ -62,10 +62,10 @@ public class Lexer {
         put(">=", "greaterequal");
     }};
 
-    public List<Pair<String, String>> parseLine(String inputLine) {
+    public List<Pair<String, String>> parseLine(String inputLine, int lineNo) {
         String potentialToken = "";
         OUTPUT_LINE_TOKENS = new ArrayList<>();
-        int lineNumber = 1;
+        int colNo = 1;
         for (int i = 0; i < inputLine.length(); i++) {
             String currentChar = String.valueOf(inputLine.charAt(i));
 
@@ -74,11 +74,11 @@ public class Lexer {
             potentialToken = potentialToken.trim();
 
             if ((currentChar.equals("{")) || (currentChar.equals("/") && String.valueOf(inputLine.charAt(i + 1)).equals("/"))) {
-                checkPotentialTokenForMatch(potentialToken, lineNumber);
+                checkPotentialTokenForMatch(potentialToken,  lineNo, colNo);
                 potentialToken = "";
                 break;
             } else if (conditionalCurrentChar != null || separatingCurrentChar != null || currentChar.equals(" ") || currentChar.equals("'")) {
-                checkPotentialTokenForMatch(potentialToken, lineNumber);
+                checkPotentialTokenForMatch(potentialToken, lineNo, colNo);
                 potentialToken = "";
                 if (conditionalCurrentChar != null) {
                     int nextCharIndex = i + 1;
@@ -114,15 +114,15 @@ public class Lexer {
             } else {
                 potentialToken = potentialToken.concat(currentChar);
                 if (i == inputLine.length() - 1) {
-                    checkPotentialTokenForMatch(potentialToken, lineNumber);
+                    checkPotentialTokenForMatch(potentialToken, lineNo, colNo);
                 }
             }
-            lineNumber += 1;
+            colNo += 1;
         }
         return OUTPUT_LINE_TOKENS;
     }
 
-    private void checkPotentialTokenForMatch(String potentialToken, int lineNumber) {
+    private void checkPotentialTokenForMatch(String potentialToken, int lineNo, int colNo) {
         if (potentialToken.isEmpty()) {
             return;
         }
@@ -135,7 +135,8 @@ public class Lexer {
         } else if (potentialToken.matches(numberRegex)) {
             OUTPUT_LINE_TOKENS.add(new Pair<>("✅number", potentialToken));
         } else {
-            OUTPUT_LINE_TOKENS.add(new Pair<>("⛔️error in line number " + lineNumber + ", invalid identifier: ", potentialToken));
+            int colIndex = colNo - potentialToken.length();
+            OUTPUT_LINE_TOKENS.add(new Pair<>("⛔️error in line " + lineNo + " col " + colIndex + ", invalid identifier: ", potentialToken));
         }
     }
 }

@@ -31,11 +31,12 @@ public class IOMain {
         new FileOutputStream(FILE_PATH).close();
         BufferedReader reader =
                 new BufferedReader(new FileReader(filePath));
+        int lineNo = 1;
         while ((line = reader.readLine()) != null) {
             try {
                 FileOutputStream fos = new FileOutputStream(FILE_PATH, true);
                 try {
-                    List<Pair<String, String>> outputListTokens = lexer.parseLine(line);
+                    List<Pair<String, String>> outputListTokens = lexer.parseLine(line, lineNo);
                     int totalWidth = 60;
                     outputListTokens.forEach(token -> {
                         int padding = totalWidth - token.getFirst().length() - token.getSecond().length();
@@ -54,6 +55,7 @@ public class IOMain {
             } catch (IOException e) {
                 System.err.println("Error appending to file: " + e.getMessage());
             }
+            lineNo += 1;
         }
         return "";
     }
