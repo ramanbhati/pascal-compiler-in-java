@@ -4,7 +4,7 @@ import org.apache.commons.math3.util.Pair;
 
 import java.util.*;
 
-public class Lexar {
+public class Lexer {
     String identifierRegEx = "^[a-z|A-Z]+[0-9a-zA-Z]*";
     String numberRegex = "^[0-9]*$";
 
